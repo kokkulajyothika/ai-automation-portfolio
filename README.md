@@ -8,6 +8,12 @@ Three working AI automations built with n8n and the free Google Gemini tier. Eve
 | 2. Inbox triage | Categorises and prioritises email, drafts replies, alerts on urgent items, sends a morning briefing | [read](docs/case-study-2-inbox-triage.md) |
 | 3. Support chatbot (RAG) | Answers from your own documents, hands over to a human when needed, reports weekly on what customers ask | [read](docs/case-study-3-rag-support-chatbot.md) |
 
+<p>
+  <img src="assets/thumb-lead-scoring.png" width="32%" alt="Lead scoring demo">
+  <img src="assets/thumb-inbox-triage.png" width="32%" alt="Inbox triage demo">
+  <img src="assets/thumb-support-chatbot.png" width="32%" alt="Support chatbot demo">
+</p>
+
 ## How they work
 
 ### Demo 1: lead engine
