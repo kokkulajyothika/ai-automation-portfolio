@@ -8,3 +8,4 @@ qdrant_data/
 *.log
 node_modules/
 __pycache__/
+docs/fiverr-profile-draft.md
