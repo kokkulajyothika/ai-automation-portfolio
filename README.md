@@ -66,5 +66,8 @@ Requires Docker, plus a free Gemini API key from Google AI Studio.
 
 The `tests/` folder has scripts that replay sample enquiries, emails and chats.
 
+## Work with me
+Fiverr: https://www.fiverr.com/jyothikakokkula
+
 ## Licence
 MIT. See `LICENSE`.
