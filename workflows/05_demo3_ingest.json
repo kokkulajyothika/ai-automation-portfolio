@@ -1,0 +1,235 @@
+{
+  "id": "demo3-ingest",
+  "name": "Demo 3 · 05 Knowledge base ingestion",
+  "nodes": [
+    {
+      "id": "13601ede-d66c-4fe7-962b-7025c9f92ab2",
+      "name": "Run ingestion (open this URL)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        100,
+        300
+      ],
+      "parameters": {
+        "path": "ingest-knowledge",
+        "httpMethod": "GET",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "eb247ac1-cde9-458b-993f-2a7c4204aa1a"
+    },
+    {
+      "id": "51dd0a6d-650f-4de9-ba67-d3c927f62926",
+      "name": "Clear the old knowledge",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        300,
+        300
+      ],
+      "parameters": {
+        "method": "DELETE",
+        "url": "http://qdrant:6333/collections/demo_kb"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "365f21d3-5443-43ad-b770-3d53deb6c3a2",
+      "name": "Read the documents",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/files/sample-data/knowledge/*.md"
+      }
+    },
+    {
+      "id": "c7f3a990-6531-4f2e-9288-71ecf7de74e0",
+      "name": "Store in Qdrant (vector database)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        300,
+        450
+      ],
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "demo_kb"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "qdrantApi": {
+          "id": "qdrantLocal01",
+          "name": "Qdrant (local)"
+        }
+      }
+    },
+    {
+      "id": "3e87cb48-8bc5-4faf-b43a-c121777498b8",
+      "name": "Embeddings (Gemini)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        100,
+        450
+      ],
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_GEMINI_CREDENTIAL_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "0cb723c1-38d4-4d75-be04-b6fa9bf2887e",
+      "name": "Document loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        300,
+        600
+      ],
+      "parameters": {
+        "dataType": "binary",
+        "binaryMode": "allInputData",
+        "loader": "textLoader",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $binary.data.fileName }}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "b4bc4666-6816-436a-bb65-1a86eeb3fd2a",
+      "name": "Split into chunks",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        100,
+        600
+      ],
+      "parameters": {
+        "chunkSize": 700,
+        "chunkOverlap": 100,
+        "options": {
+          "splitCode": "markdown"
+        }
+      }
+    },
+    {
+      "id": "8f0ebeac-7cae-4ff2-b501-b213104e3ade",
+      "name": "Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        450
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: { status: 'ok', chunks_stored: $input.all().length, note: 'Knowledge base rebuilt from /sample-data/knowledge' } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Run ingestion (open this URL)": {
+      "main": [
+        [
+          {
+            "node": "Clear the old knowledge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear the old knowledge": {
+      "main": [
+        [
+          {
+            "node": "Read the documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the documents": {
+      "main": [
+        [
+          {
+            "node": "Store in Qdrant (vector database)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store in Qdrant (vector database)": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings (Gemini)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Store in Qdrant (vector database)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Store in Qdrant (vector database)",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split into chunks": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Document loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "errorWorkflow": "shared-error-handler"
+  }
+}

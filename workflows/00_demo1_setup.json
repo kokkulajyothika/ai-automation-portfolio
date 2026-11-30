@@ -1,0 +1,265 @@
+{
+  "id": "demo1-setup",
+  "name": "Setup · create demo tables (run once)",
+  "nodes": [
+    {
+      "id": "f98de1dd-a8f8-4e85-ab77-f8381ba74ded",
+      "name": "Run setup (open this URL once)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        100,
+        300
+      ],
+      "parameters": {
+        "path": "setup-demo1",
+        "httpMethod": "GET",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "fad2bae5-7802-44ad-8102-927b7ad40724"
+    },
+    {
+      "id": "b4ba07a1-3007-4d68-9af3-de8f4a4f88b3",
+      "name": "Create leads table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        300,
+        300
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "leads",
+        "columns": {
+          "column": [
+            {
+              "name": "lead_id",
+              "type": "string"
+            },
+            {
+              "name": "received_at",
+              "type": "string"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "email",
+              "type": "string"
+            },
+            {
+              "name": "company",
+              "type": "string"
+            },
+            {
+              "name": "budget",
+              "type": "string"
+            },
+            {
+              "name": "message",
+              "type": "string"
+            },
+            {
+              "name": "score",
+              "type": "number"
+            },
+            {
+              "name": "temperature",
+              "type": "string"
+            },
+            {
+              "name": "reasons",
+              "type": "string"
+            },
+            {
+              "name": "service_fit",
+              "type": "string"
+            },
+            {
+              "name": "status",
+              "type": "string"
+            },
+            {
+              "name": "reply_subject",
+              "type": "string"
+            },
+            {
+              "name": "reply_body",
+              "type": "string"
+            },
+            {
+              "name": "approved",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      }
+    },
+    {
+      "id": "88862533-20fe-470f-bd07-f442629fdf13",
+      "name": "Create inbox table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "inbox",
+        "columns": {
+          "column": [
+            {
+              "name": "email_id",
+              "type": "string"
+            },
+            {
+              "name": "received_at",
+              "type": "string"
+            },
+            {
+              "name": "sender",
+              "type": "string"
+            },
+            {
+              "name": "subject",
+              "type": "string"
+            },
+            {
+              "name": "body_preview",
+              "type": "string"
+            },
+            {
+              "name": "category",
+              "type": "string"
+            },
+            {
+              "name": "priority",
+              "type": "string"
+            },
+            {
+              "name": "sentiment",
+              "type": "string"
+            },
+            {
+              "name": "summary",
+              "type": "string"
+            },
+            {
+              "name": "needs_reply",
+              "type": "string"
+            },
+            {
+              "name": "status",
+              "type": "string"
+            },
+            {
+              "name": "draft_subject",
+              "type": "string"
+            },
+            {
+              "name": "draft_body",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      }
+    },
+    {
+      "id": "4e6c0071-a05c-4621-bd5b-3efce5fecedb",
+      "name": "Create chat_log table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "chat_log",
+        "columns": {
+          "column": [
+            {
+              "name": "session_id",
+              "type": "string"
+            },
+            {
+              "name": "asked_at",
+              "type": "string"
+            },
+            {
+              "name": "question",
+              "type": "string"
+            },
+            {
+              "name": "answer",
+              "type": "string"
+            },
+            {
+              "name": "sources",
+              "type": "string"
+            },
+            {
+              "name": "handover",
+              "type": "string"
+            },
+            {
+              "name": "handover_reason",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run setup (open this URL once)": {
+      "main": [
+        [
+          {
+            "node": "Create leads table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create leads table": {
+      "main": [
+        [
+          {
+            "node": "Create inbox table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create inbox table": {
+      "main": [
+        [
+          {
+            "node": "Create chat_log table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

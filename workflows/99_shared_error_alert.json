@@ -1,0 +1,59 @@
+{
+  "id": "shared-error-handler",
+  "name": "Shared · Error alert",
+  "nodes": [
+    {
+      "id": "b98dbf93-ba25-4705-8bc6-2170c99a47ae",
+      "name": "Any workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        100,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "63a676c5-1d4d-4a4b-811d-a6f214c8b270",
+      "name": "Alert the owner",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        300,
+        300
+      ],
+      "parameters": {
+        "resource": "email",
+        "operation": "send",
+        "fromEmail": "leads@demo-agency.test",
+        "toEmail": "owner@demo-agency.test",
+        "emailFormat": "html",
+        "subject": "=Automation failed: {{ $json.workflow.name }}",
+        "html": "=<p><b>{{ $json.workflow.name }}</b> failed at node <b>{{ $json.execution.lastNodeExecuted }}</b>.</p><p>Error: {{ $json.execution.error.message }}</p><p><a href=\"{{ $json.execution.url }}\">Open the failed run</a></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "mailpitSmtp01",
+          "name": "Mailpit SMTP (local test inbox)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Any workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Alert the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

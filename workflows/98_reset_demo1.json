@@ -1,0 +1,119 @@
+{
+  "id": "demo1-reset",
+  "name": "Utility · Reset demo data (unpublished)",
+  "nodes": [
+    {
+      "id": "34963155-1ce3-4652-af99-fbc6d4d3390e",
+      "name": "Reset demo data (open this URL)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        100,
+        300
+      ],
+      "parameters": {
+        "path": "reset-demo1",
+        "httpMethod": "GET",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "3d009ac4-a0aa-4edb-8b69-fde82657810e"
+    },
+    {
+      "id": "b174b5af-c3f5-40a7-acda-2a424ea57ab4",
+      "name": "Empty the leads table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        300,
+        300
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "leads"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "8f5dd6c4-9072-4dd6-8854-973ec3134f29",
+      "name": "Empty the inbox table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "inbox"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "3e81fd2b-d639-49e1-9f1b-9e70ea702806",
+      "name": "Empty the chat_log table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "chat_log"
+        }
+      },
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Reset demo data (open this URL)": {
+      "main": [
+        [
+          {
+            "node": "Empty the leads table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empty the leads table": {
+      "main": [
+        [
+          {
+            "node": "Empty the inbox table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empty the inbox table": {
+      "main": [
+        [
+          {
+            "node": "Empty the chat_log table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

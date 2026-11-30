@@ -1,0 +1,10 @@
+# never commit local runtime data or secrets
+.env
+*.env
+.n8n/
+n8n_data/
+qdrant_data/
+*.sqlite
+*.log
+node_modules/
+__pycache__/

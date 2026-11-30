@@ -1,0 +1,81 @@
+{
+  "id": "demo2-send-test-email",
+  "name": "Demo 2 · Test form (send an email to the agent)",
+  "nodes": [
+    {
+      "id": "876f6701-76d2-4477-96b4-9bbcac599785",
+      "name": "Send a test email",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        100,
+        300
+      ],
+      "parameters": {
+        "authentication": "none",
+        "path": "send-test-email",
+        "formTitle": "Send a test email to the AI inbox agent",
+        "formDescription": "Type any email below. The agent will triage it, draft a reply and, if it is urgent, alert the owner. Use made-up names and addresses only.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "From",
+              "fieldType": "email",
+              "requiredField": true,
+              "placeholder": "customer@example.test"
+            },
+            {
+              "fieldLabel": "Subject",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Send to the agent"
+        }
+      },
+      "webhookId": "b7c2e9f4-3d1a-4e58-8a06-5f2c9d4e1b73"
+    },
+    {
+      "id": "0bc13cbe-3481-46b1-a968-5d6597e67771",
+      "name": "Forward to the inbox agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        300,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/inbound-email",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: $json.From, subject: $json.Subject, body: $json.Message, message_id: \"form-\" + $now.toMillis() }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Send a test email": {
+      "main": [
+        [
+          {
+            "node": "Forward to the inbox agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "errorWorkflow": "shared-error-handler"
+  }
+}
